@@ -11,5 +11,5 @@
 It uses prices only. Institutional fund flows are **not** inferred from prices, as the spec requires. FII/DII flow data is listed as unavailable.
 
 **As of 2026-11-27:**
-- Leading: Bank, Pharma and Financial Services.
-- Lagging: Metal, Energy and Auto.
+- 3-month relative strength vs NIFTY: Bank +4.4, Pharma +3.8 and Financial Services +2.7 percentage points are the strongest. Metal −16.4, Energy −8.8 and Auto −8.7 are the weakest.
+- Rotation quadrants: Leading is Bank, Financial Services and Realty. Improving is FMCG. Weakening is Pharma and IT. Lagging is Auto, Energy and Metal.

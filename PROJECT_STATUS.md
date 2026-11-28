@@ -73,3 +73,6 @@ gradlew assembleDebug -PreactNativeArchitectures=arm64-v8a      (with Python's p
 adb install -r appuild\outputspk\debugpp-debug.apk
 ```
 A prebuilt APK is at `MarketMind-AI.apk`. Note: `npx expo prebuild --clean` regenerates `android/` and drops the build.gradle edits; re-apply them or move them into a config plugin.
+
+## Phase 5 (2026-11-28)
+Market data store, regime, sector rotation, scanner, forecast monitoring, backtesting and macro are built, tested (37 passing) and checked on the phone. See docs/PHASE_5_COMPLETION_REPORT.md. Main finding: no price-only model beats a random walk reliably.
