@@ -141,8 +141,8 @@ async def retrieve_node(s: ResearchState) -> dict:
     # keep only headlines that clearly name THIS company (two-word name or ticker); never pad with other companies' news
     words = (ch.get("name") or "").split()
     key_name = " ".join(words[:2]).lower() if len(words) >= 2 else first.lower()
-    ticker = sym.split(".")[0].lower()
-    nitems = [n for n in nitems if key_name in (n["title"] or "").lower() or f" {ticker} " in f" {(n['title'] or '').lower()} "]
+    ticker = sym.split(".")[0]           # exact upper-case symbol only: "RELIANCE", not the word "Reliance"
+    nitems = [n for n in nitems if key_name in (n["title"] or "").lower() or f" {ticker} " in f" {n['title'] or ''} ".replace(":", " ").replace(",", " ")]
     for n in nitems:
         st.add("news", n["title"], {"publisher": n["publisher"], "date": n["date"]}, source=n["publisher"] or "news", as_of=n["date"], url=n["link"], data_class="news_publication")
     if not isinstance(mkt, Exception):

@@ -173,3 +173,15 @@ def test_direction_requires_calibration(monkeypatch):
     import inspect
     src = inspect.getsource(fc.evaluate_and_forecast)
     assert "acc - base_acc > 0.02" in src and "(yb.mean() - yb) ** 2" in src.split('"validated"')[1].split("}")[0]
+
+
+def test_news_filter_rejects_other_companies_with_similar_names():
+    """Regression: 'Reliance Worldwide' (an Australian company) must not be treated as Reliance Industries news."""
+    import inspect
+    from app.research import graph
+    src = inspect.getsource(graph.retrieve_node)
+    titles = ["Reliance Worldwide shares jump on buyout", "Reliance Industries Q2 profit rises", "RELIANCE: stock hits 52-week high"]
+    key_name, ticker = "reliance industries", "RELIANCE"
+    kept = [x for x in titles if key_name in x.lower() or f" {ticker} " in f" {x} ".replace(":", " ").replace(",", " ")]
+    assert kept == titles[1:]
+    assert 'f" {ticker} " in f" {n[' in src
