@@ -51,6 +51,10 @@ def model_for(role: Role) -> str:
     }[role]
 
 
+def fallback_models() -> list[str]:
+    return [m.strip() for m in get_settings().model_fallbacks.split(",") if m.strip()]
+
+
 def price_for(model: str, on: date | None = None) -> Price | None:
     on = on or date.today()
     rows = [p for p in PRICES.get(model, []) if p.effective_from <= on]

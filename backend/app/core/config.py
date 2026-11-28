@@ -21,9 +21,12 @@ class Settings(BaseSettings):
     model_classification: str = Field(default="gemini-3.1-flash-lite", alias="MM_MODEL_CLASSIFICATION")
     model_embeddings: str = Field(default="gemini-embedding-2", alias="MM_MODEL_EMBEDDINGS")
 
+    model_fallbacks: str = Field(default="gemini-3.8-flash,gemini-3.5-flash-lite", alias="MM_MODEL_FALLBACKS")
+    ai_timeout_seconds: int = Field(default=60, alias="MM_AI_TIMEOUT_SECONDS")
+
     ai_daily_budget_usd: float = Field(default=1.0, alias="MM_AI_DAILY_BUDGET_USD")
     ai_max_tool_steps: int = Field(default=8, alias="MM_AI_MAX_TOOL_STEPS")
-    ai_requests_per_minute: int = Field(default=10, alias="MM_AI_REQUESTS_PER_MINUTE")
+    ai_requests_per_minute: int = Field(default=30, alias="MM_AI_REQUESTS_PER_MINUTE")
 
     data_dir: Path = ROOT / "data"
 

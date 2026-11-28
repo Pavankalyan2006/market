@@ -10,7 +10,8 @@
 | C: skills/MCP/plugin inventory | ✅ Done | `docs/SKILLS_AND_MCP_INVENTORY.md`; gemini-api-dev skill reviewed and installed (pinned commit) | — |
 | D: external integration registry | ⏳ Next | — | Data-vendor choice and budget |
 | E: Groww read-only portfolio | ⛔ Not started | `docs/GROWW_INTEGRATION.md` (plan only) | Groww Trade API subscription + token |
-| F–Q | ⏳ Not started | — | Docker for Postgres/Redis (F, K, M); AWS approval (P) |
+| Phase 3: Gemini multi-agent intelligence | 🟡 Partly done (see docs/PHASE3_IMPLEMENTATION_PLAN.md) | Gemini live; LangGraph pipeline with 11 agents verified on Reliance (audit passed, 60 citations); forecast engine with walk-forward validation; Agent Center on the phone; 22 tests | Licensed fundamentals and news source; Docker/Postgres for RAG |
+| F–Q (remaining) | ⏳ Not started | — | Docker for Postgres/Redis; AWS approval |
 
 Nothing in F–Q is claimed as built. The on-device features below predate this upgrade and still work.
 

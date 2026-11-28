@@ -6,3 +6,5 @@ pydantic-settings
 httpx
 numpy
 pytest
+langgraph
+scikit-learn

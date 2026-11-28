@@ -7,7 +7,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
-from ..ai.provider import AINotConfigured, ChatMessage
+from ..ai.provider import AINotConfigured, ChatMessage, ProviderUnavailable
 from ..ai.registry import Role, registry_table
 from ..ai.service import get_provider
 from ..ai.usage import BudgetExceeded, RateLimited
@@ -71,6 +71,8 @@ def _errors(e: Exception) -> HTTPException:
         return HTTPException(503, {"code": "gemini_not_configured", "message": str(e)})
     if isinstance(e, BudgetExceeded):
         return HTTPException(429, {"code": "ai_budget_exceeded", "message": str(e)})
+    if isinstance(e, ProviderUnavailable):
+        return HTTPException(503, {"code": "ai_busy", "message": str(e)})
     if isinstance(e, RateLimited):
         return HTTPException(429, {"code": "ai_rate_limited", "message": str(e)})
     return HTTPException(502, {"code": "ai_error", "message": "The AI provider returned an error. Try again shortly."})

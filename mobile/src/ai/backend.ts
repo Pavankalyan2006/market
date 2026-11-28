@@ -54,5 +54,30 @@ export const backend = {
   usage: () => call<Usage>('/v1/ai/usage', {}, 8_000),
   chat: (messages: { role: 'user' | 'assistant'; text: string }[], portfolio?: { symbol: string; qty: number; avg_cost: number }[]) =>
     call<ChatReply>('/v1/ai/chat', { method: 'POST', body: JSON.stringify({ messages, portfolio: portfolio ?? null, share_portfolio: !!portfolio?.length }) }),
+  runResearch: (symbol: string) => call<ResearchRun>('/v1/research/run', { method: 'POST', body: JSON.stringify({ symbol }) }, 600_000),
+  researchRuns: (symbol?: string) => call<{ run_id: string; symbol: string; generated_at: string; label: string; duration_seconds: number }[]>(`/v1/research/runs${symbol ? `?symbol=${encodeURIComponent(symbol)}` : ''}`, {}, 15_000),
+  getRun: (id: string) => call<ResearchRun>(`/v1/research/runs/${encodeURIComponent(id)}`, {}, 15_000),
   researchNote: (symbol: string) => call<{ note: ResearchNote; model: string; request_id: string; generated_at: string }>('/v1/ai/research-note', { method: 'POST', body: JSON.stringify({ symbol }) }, 180_000),
 };
+
+export interface Point { claim: string; evidence_ids: string[] }
+export interface Finding { stance: string; confidence: string; summary: string; key_points: Point[]; risks: Point[]; uncertainties: string[] }
+export interface HorizonForecast {
+  horizon_sessions: number; status: 'validated' | 'baseline_only' | 'unsupported'; reason?: string; selected_model?: string;
+  price_q10?: number; price_median?: number; price_q90?: number; return_q10_pct?: number; return_median_pct?: number; return_q90_pct?: number;
+  directional_probability_up?: number | null; validation_points?: number; training_period?: string[]; limitations?: string[];
+  distribution_metrics?: Record<string, { n_tests: number; coverage_80: number; pinball: number; mae_median_return: number }>;
+  direction_metrics?: { accuracy: number; baseline_accuracy: number; precision: number; recall: number; f1: number; brier: number; brier_baseline: number; validated: boolean } | null;
+}
+export interface ResearchRun {
+  run_id: string; symbol: string; name: string; generated_at: string; duration_seconds: number; latest_price: number; price_time: string;
+  signal: { label: string; score: number; components: { component: string; score: number; weight: number }[]; invalidation_level: number; target_scenarios: Record<string, number>; risk_reward: number | null; entry_research_range: number[] | null; review_by: string; research_horizon: string; note: string; computed_by: string };
+  final_report: { headline: string; business_overview: string; bull_case: Point[]; base_case: string; bear_case: Point[]; key_risks: Point[]; agent_disagreements: string[]; what_would_change_the_view: string[]; open_questions: string[]; research_confidence: string } | null;
+  agent_findings: Record<string, Finding>;
+  adversarial_review: { objections: { target_agent: string; objection: string; severity: string; evidence_ids: string[] }[]; missing_evidence: string[]; overall: string } | null;
+  audit: { passed: boolean; citations_checked: number; invalid_citations: number; uncited_claims: number; critical_objections: number; stale_data: boolean; missing_categories: string[]; issues: { agent: string; type: string; detail: string }[] };
+  agents: { key: string; name: string; status: string; seconds: number; error: string | null; model_role: string }[];
+  forecast: { engine_version: string; data_as_of: string; horizons: HorizonForecast[] } | null;
+  evidence: Record<string, { id: string; category: string; label: string; value: unknown; source: string; as_of?: string | null; url?: string | null; data_class: string; note?: string | null }>;
+  data_errors: string[]; versions: Record<string, string | null>; disclaimer: string;
+}

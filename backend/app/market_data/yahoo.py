@@ -73,7 +73,7 @@ async def chart(symbol: str, range_: str = "1y", interval: str = "1d") -> dict:
     m = r["meta"]
     return {"symbol": sym, "name": m.get("longName") or m.get("shortName") or sym, "currency": m.get("currency"),
             "exchange": m.get("fullExchangeName"), "price": m.get("regularMarketPrice"),
-            "prev_close": m.get("chartPreviousClose") or m.get("previousClose"),
+            "prev_close": candles[-2]["c"] if len(candles) >= 2 else m.get("previousClose"),
             "price_time": _iso(m.get("regularMarketTime")), "candles": candles,
             "data_class": "delayed" if interval in ("1m", "5m", "15m") else "end_of_day", "source": SOURCE}
 

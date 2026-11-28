@@ -41,6 +41,16 @@ class UsageTracker:
     def _file(self):
         return get_settings().data_dir / "ai_usage.jsonl"
 
+    def seconds_until_slot(self) -> float:
+        s = get_settings()
+        now = time.monotonic()
+        with self._lock:
+            while self._recent and now - self._recent[0] > 60:
+                self._recent.popleft()
+            if len(self._recent) < s.ai_requests_per_minute:
+                return 0.0
+            return 60 - (now - self._recent[0]) + 0.05
+
     def check_allowed(self) -> None:
         s = get_settings()
         now = time.monotonic()

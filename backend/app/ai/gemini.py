@@ -21,8 +21,8 @@ from pydantic import ValidationError
 
 from ..core.config import get_settings
 from ..core.security import redact
-from .provider import AINotConfigured, AIProvider, ChatMessage, T, ToolCallRecord, ToolRunResult, ToolSpec
-from .registry import Role, model_for, registry_table
+from .provider import AINotConfigured, ProviderUnavailable, AIProvider, ChatMessage, T, ToolCallRecord, ToolRunResult, ToolSpec
+from .registry import Role, fallback_models, model_for, registry_table
 from .usage import usage
 
 log = logging.getLogger("marketmind.ai")
@@ -35,6 +35,7 @@ class GeminiAIProvider(AIProvider):
     def __init__(self) -> None:
         self._client: genai.Client | None = None
         self._available_models: set[str] | None = None
+        self._served: dict[str, str] = {}
 
     # ---------- plumbing ----------
     @property
@@ -43,32 +44,55 @@ class GeminiAIProvider(AIProvider):
         if not s.gemini_configured:
             raise AINotConfigured("GEMINI_API_KEY is not set on the server. See docs/GEMINI_SETUP.md.")
         if self._client is None:
-            self._client = genai.Client(api_key=s.gemini_api_key.get_secret_value())  # type: ignore[union-attr]
+            # Hard timeout + a single SDK-level attempt: our own loop below owns retries and model fallback.
+            self._client = genai.Client(api_key=s.gemini_api_key.get_secret_value(),  # type: ignore[union-attr]
+                                        http_options=types.HttpOptions(timeout=s.ai_timeout_seconds * 1000,
+                                                                       retry_options=types.HttpRetryOptions(attempts=1)))
         return self._client
 
     async def _call(self, role: Role, request_id: str, *, contents: Any, config: types.GenerateContentConfig) -> types.GenerateContentResponse:
-        model = model_for(role)
+        """Primary model first; on overload (429/5xx) or timeout, fall back to the configured fallback models.
+        The model that actually answered is recorded in usage and available via served_model()."""
         client = self.client            # raises AINotConfigured before any budget/rate check
+        waited = 0.0
+        while (w := usage.seconds_until_slot()) > 0 and waited < 45:   # queue briefly rather than fail a pipeline step
+            await asyncio.sleep(min(w, 5))
+            waited += min(w, 5)
         usage.check_allowed()
-        delay = 1.0
-        for attempt in range(4):
-            try:
-                resp = await client.aio.models.generate_content(model=model, contents=contents, config=config)
+        primary = model_for(role)
+        chain = [primary] + [m for m in fallback_models() if m != primary]
+        last: Exception | None = None
+        for model in chain:
+            for attempt in range(2):
+                try:
+                    resp = await client.aio.models.generate_content(model=model, contents=contents, config=config)
+                except errors.APIError as e:
+                    last = e
+                    usage.record(request_id=request_id, model=model, role=role.value, input_tokens=0, output_tokens=0, ok=False, error=f"{e.code}")
+                    log.warning("Gemini %s on %s (attempt %d): %s", e.code, model, attempt + 1, redact(str(e))[:200])
+                    if e.code not in _RETRYABLE:
+                        raise
+                    if attempt == 0:
+                        await asyncio.sleep(1.0 + random.random() * 0.5)
+                    continue
+                except Exception as e:
+                    if "timeout" not in type(e).__name__.lower():
+                        raise
+                    last = e
+                    usage.record(request_id=request_id, model=model, role=role.value, input_tokens=0, output_tokens=0, ok=False, error="timeout")
+                    log.warning("Gemini timeout on %s", model)
+                    break
                 u = resp.usage_metadata
                 usage.record(request_id=request_id, model=model, role=role.value,
                              input_tokens=(u.prompt_token_count or 0) if u else 0,
                              output_tokens=(u.candidates_token_count or 0) if u else 0,
                              thought_tokens=(u.thoughts_token_count or 0) if u else 0)
+                self._served[request_id] = model
                 return resp
-            except errors.APIError as e:
-                if e.code in _RETRYABLE and attempt < 3:
-                    await asyncio.sleep(delay + random.random() * 0.5)
-                    delay *= 2
-                    continue
-                usage.record(request_id=request_id, model=model, role=role.value, input_tokens=0, output_tokens=0, ok=False, error=f"{e.code}")
-                log.warning("Gemini error %s on %s: %s", e.code, model, redact(str(e))[:300])
-                raise
-        raise RuntimeError("unreachable")
+        raise ProviderUnavailable(f"All Gemini models are busy or unavailable ({', '.join(chain)}). Try again shortly.") from last
+
+    def served_model(self, request_id: str, role: Role) -> str:
+        return self._served.get(request_id, model_for(role))
 
     @staticmethod
     def _text(resp: types.GenerateContentResponse) -> str:
@@ -114,7 +138,7 @@ class GeminiAIProvider(AIProvider):
             cand = resp.candidates[0] if resp.candidates else None
             fcalls = resp.function_calls or []
             if not fcalls:
-                return ToolRunResult(self._text(resp) or "(no answer)", calls, model_for(role), request_id,
+                return ToolRunResult(self._text(resp) or "(no answer)", calls, self.served_model(request_id, role), request_id,
                                      str(cand.finish_reason) if cand and cand.finish_reason else None)
             if cand and cand.content:
                 contents.append(cand.content)

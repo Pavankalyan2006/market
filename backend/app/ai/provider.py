@@ -86,3 +86,7 @@ class AIProvider(ABC):
 
 class AINotConfigured(RuntimeError):
     """Raised when GEMINI_API_KEY is missing. The API turns this into a clear setup message, never a fake answer."""
+
+
+class ProviderUnavailable(RuntimeError):
+    """Every model in the fallback chain was overloaded, rate-limited or timed out."""

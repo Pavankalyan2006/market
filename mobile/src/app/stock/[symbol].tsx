@@ -280,6 +280,10 @@ function AITab({ d, isIndex }: { d: Intel; isIndex: boolean }) {
     catch (e: any) { setDeep({ loading: false, err: e?.message ?? String(e) }); }
   };
   return <>
+    {!isIndex ? <Card onPress={() => router.push({ pathname: '/research/[symbol]', params: { symbol: d.symbol } })} style={{ borderColor: t.accent }}>
+      <T bold color={t.accent}>Multi-agent research (server) →</T>
+      <T mute size={12.5}>9 independent Gemini agents, adversarial review, citation audit and walk-forward validated forecasts.</T>
+    </Card> : null}
     {!isIndex && s ? <Card style={{ borderColor: signalColor(t, s.type) }}>
       <H right={<T faint size={11}>Updated {fmtDateTime(s.createdAt)}</T>}>Buy/Sell signal intelligence</H>
       <SignalBadge type={s.type} size="lg" />

@@ -168,3 +168,31 @@ def test_indicators_known_values():
     assert s["trend"] == "uptrend"
     assert s["sma20"] == pytest.approx(float(c[-20:].mean()), abs=0.01)
     assert s["max_drawdown_1y_pct"] == 0.0
+
+
+def test_falls_back_when_primary_overloaded(monkeypatch):
+    from google.genai import errors
+    monkeypatch.setenv("GEMINI_API_KEY", "AIzaSyTESTTESTTESTTESTTESTTEST1234")
+    monkeypatch.setenv("MM_MODEL_FALLBACKS", "gemini-3.5-flash-lite")
+    config.get_settings.cache_clear()
+    object.__setattr__(config.get_settings(), "data_dir", config.get_settings().data_dir)
+    p = GeminiAIProvider()
+    seen = []
+
+    class FakeModels:
+        async def generate_content(self, model, contents, config):
+            seen.append(model)
+            if model == "gemini-4-hydrogen":
+                raise errors.ServerError(503, {"error": {"code": 503, "message": "high demand", "status": "UNAVAILABLE"}})
+            return _text_response("ok from fallback")
+
+    class Aio:
+        models = FakeModels()
+
+    class FakeClient:
+        aio = Aio()
+
+    p._client = FakeClient()  # type: ignore[assignment]
+    r = asyncio.run(p.generate_with_tools([ChatMessage("user", "hi")], [], allowed_permissions=set()))
+    assert seen == ["gemini-4-hydrogen", "gemini-4-hydrogen", "gemini-3.5-flash-lite"]
+    assert r.model == "gemini-3.5-flash-lite" and r.text == "ok from fallback"
