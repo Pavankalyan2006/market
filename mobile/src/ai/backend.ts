@@ -54,6 +54,16 @@ export const backend = {
   usage: () => call<Usage>('/v1/ai/usage', {}, 8_000),
   chat: (messages: { role: 'user' | 'assistant'; text: string }[], portfolio?: { symbol: string; qty: number; avg_cost: number }[]) =>
     call<ChatReply>('/v1/ai/chat', { method: 'POST', body: JSON.stringify({ messages, portfolio: portfolio ?? null, share_portfolio: !!portfolio?.length }) }),
+  marketRegime: () => call<any>('/v1/market/regime', {}, 60_000),
+  sectors: () => call<any>('/v1/market/sectors', {}, 60_000),
+  macro: () => call<any>('/v1/macro/overview', {}, 60_000),
+  freshness: () => call<any>('/v1/market-data/freshness', {}, 60_000),
+  refreshMarketData: () => call<any>('/v1/market-data/refresh', { method: 'POST' }, 300_000),
+  scan: (kind: string, q: Record<string, string | number | undefined> = {}) =>
+    call<any>(`/v1/scanner/${kind}?${Object.entries(q).filter(([, v]) => v !== undefined && v !== '').map(([k, v]) => `${k}=${encodeURIComponent(String(v))}`).join('&')}`, {}, 60_000),
+  modelsHealth: (source?: string) => call<any>(`/v1/models/health${source ? `?source=${source}` : ''}`, {}, 60_000),
+  backtest: (body: Record<string, unknown>) => call<any>('/v1/backtests', { method: 'POST', body: JSON.stringify(body) }, 180_000),
+  robustness: (body: Record<string, unknown>) => call<any>('/v1/backtests/robustness', { method: 'POST', body: JSON.stringify(body) }, 300_000),
   predictPerspectives: (symbol: string) => call<PerspectivePrediction>(`/v1/research/predict/${encodeURIComponent(symbol)}`, {}, 90_000),
   runResearch: (symbol: string) => call<ResearchRun>('/v1/research/run', { method: 'POST', body: JSON.stringify({ symbol }) }, 600_000),
   researchRuns: (symbol?: string) => call<{ run_id: string; symbol: string; generated_at: string; label: string; duration_seconds: number }[]>(`/v1/research/runs${symbol ? `?symbol=${encodeURIComponent(symbol)}` : ''}`, {}, 15_000),

@@ -74,6 +74,9 @@ export default function Root() {
               <Stack.Screen name="predictions" options={{ title: 'Prediction history' }} />
               <Stack.Screen name="agents" options={{ title: 'Agent activity' }} />
               <Stack.Screen name="scanner" options={{ title: 'Opportunity scanner' }} />
+              <Stack.Screen name="market-intel" options={{ title: 'Market intelligence' }} />
+              <Stack.Screen name="scan" options={{ title: 'Advanced scanner' }} />
+              <Stack.Screen name="quant-lab" options={{ title: 'Quant lab' }} />
               <Stack.Screen name="txn" options={{ title: 'Add transaction', presentation: 'modal' }} />
             </Stack>
           )}

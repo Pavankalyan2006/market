@@ -47,7 +47,7 @@ async def _get(url: str, ttl: float) -> Any:
 
 def normalize_symbol(s: str) -> str:
     u = s.strip().upper()
-    return u if (u.startswith("^") or "." in u) else f"{u}.NS"
+    return u if (u.startswith("^") or "." in u or "=" in u) else f"{u}.NS"
 
 
 def _iso(ts: float | None) -> str | None:

@@ -4,13 +4,15 @@ from fastapi import FastAPI
 from .ai.service import get_provider
 from .api.ai import router as ai_router
 from .api.research import router as research_router
+from .api.market import router as market_router
 from .core.config import get_settings
 from .core.security import install_log_redaction
 
 install_log_redaction()
-app = FastAPI(title="MarketMind API", version="0.3.0", docs_url=None, redoc_url=None, openapi_url=None)
+app = FastAPI(title="MarketMind API", version="0.5.0", docs_url=None, redoc_url=None, openapi_url=None)
 app.include_router(ai_router)
 app.include_router(research_router)
+app.include_router(market_router)
 
 
 @app.get("/v1/health")

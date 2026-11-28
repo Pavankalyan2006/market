@@ -27,6 +27,9 @@ export default function Insights() {
   const activity = useActivity(s => s.items.slice(0, 6));
   const unread = useAlerts(s => s.history.filter(h => !h.read).length);
   const tools = [
+    { title: 'Market intelligence', body: 'Regime, breadth, sector rotation, macro and data health (server, end of day)', to: '/market-intel' },
+    { title: 'Advanced scanner', body: '11 technical scans across the 95-stock universe, with filters and reasons', to: '/scan' },
+    { title: 'Quant lab', body: 'Forecast model health from point-in-time replay, plus server backtests with Indian costs and robustness tests', to: '/quant-lab' },
     { title: 'Prediction center', body: 'Multi-perspective price predictions with tested track records (Reliance)', to: '/predict/RELIANCE.NS' },
     { title: 'Agent research center', body: 'Server-side multi-agent research with audit and validated forecasts (Reliance)', to: '/research/RELIANCE.NS' },
     { title: 'Opportunity scanner', body: 'Rank ~95 large and mid caps by technical setup', to: '/scanner' },
