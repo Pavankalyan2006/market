@@ -44,7 +44,7 @@ export default function PredictScreen() {
               <T size={12.5} mute style={{ marginTop: 6 }}>{h.consensus.skilled_perspectives.length
                 ? `Built from: ${h.consensus.skilled_perspectives.map(k => h.perspectives[k].label).join(', ')} (they beat "no change" in testing).`
                 : 'No perspective beat a simple "no change" forecast in out-of-sample testing for this stock and horizon, so the consensus is no change, with the statistical volatility range.'}</T>
-              <T faint size={11} style={{ marginTop: 4 }}>Up: {h.agreement.up.join(', ') || '—'} · Down: {h.agreement.down.join(', ') || '—'} · Flat: {h.agreement.flat.join(', ') || '—'}</T>
+              <T faint size={11} style={{ marginTop: 4 }}>Up: {h.agreement.up.map(k => h.perspectives[k].label.split(' (')[0]).join(', ') || '—'} · Down: {h.agreement.down.map(k => h.perspectives[k].label.split(' (')[0]).join(', ') || '—'} · Flat: {h.agreement.flat.map(k => h.perspectives[k].label.split(' (')[0]).join(', ') || '—'}</T>
             </Card>
 
             <Card>
@@ -137,7 +137,7 @@ function RangeChart({ d, h }: { d: PerspectivePrediction; h: PerspectivePredicti
           </React.Fragment>);
         })}
         <SvgText x={left} y={rows.length * rowH + 16} fill={t.faint} fontSize={10}>{inr(lo, 0)}</SvgText>
-        <SvgText x={x(d.current_price)} y={rows.length * rowH + 16} fill={t.mute} fontSize={10} textAnchor="middle">now {inr(d.current_price, 0)}</SvgText>
+        <SvgText x={x(d.current_price)} y={rows.length * rowH + 16} fill={t.mute} fontSize={10} textAnchor="middle">{`now ${inr(d.current_price, 0)}`}</SvgText>
         <SvgText x={w - right} y={rows.length * rowH + 16} fill={t.faint} fontSize={10} textAnchor="end">{inr(hi, 0)}</SvgText>
       </Svg>
       <T faint size={11}>Bars show each perspective's 10–90% range and dots its median. Green perspectives earned weight in testing; grey ones did not.</T>
