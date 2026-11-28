@@ -1,0 +1,30 @@
+# secrets — never commit
+.env
+.env.*
+!.env.example
+*.jks
+*.keystore
+!debug.keystore
+
+# build outputs / large binaries
+*.apk
+*.aab
+*.log
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/app/.cxx/
+mobile/android/.gradle/
+mobile/android/.kotlin/
+mobile/android/local.properties
+
+# dependencies / caches
+node_modules/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+backend/data/
+
+# local tool settings
+mobile/.claude/settings.local.json
+.claude/settings.local.json

@@ -1,0 +1,49 @@
+{
+  "expo": {
+    "name": "MarketMind AI",
+    "slug": "marketmind-ai",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.marketmind.ai"
+    },
+    "android": {
+      "adaptiveIcon": {
+        "backgroundColor": "#0B0E14",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "predictiveBackGestureEnabled": false,
+      "package": "com.marketmind.ai",
+      "permissions": [
+        "android.permission.POST_NOTIFICATIONS",
+        "android.permission.RECEIVE_BOOT_COMPLETED"
+      ]
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-status-bar",
+      "expo-secure-store",
+      "expo-background-task",
+      "expo-web-browser",
+      [
+        "expo-notifications",
+        {
+          "color": "#5B8CFF"
+        }
+      ]
+    ],
+    "scheme": "marketmind",
+    "backgroundColor": "#0B0E14",
+    "experiments": {
+      "typedRoutes": false
+    }
+  }
+}
