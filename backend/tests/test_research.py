@@ -185,3 +185,39 @@ def test_news_filter_rejects_other_companies_with_similar_names():
     kept = [x for x in titles if key_name in x.lower() or f" {ticker} " in f" {x} ".replace(":", " ").replace(",", " ")]
     assert kept == titles[1:]
     assert 'f" {ticker} " in f" {n[' in src
+
+
+# ---------------- multi-perspective prediction ----------------
+from app.research import perspectives as pv
+
+
+def test_perspectives_no_false_skill_on_random_walk():
+    out = pv.predict(synth(seed=21), "RW.NS")
+    for h in out["horizons"]:
+        assert h["consensus"]["skilled_perspectives"] == [], f"false skill at h={h['horizon_sessions']}: {h['consensus']}"
+        for v in pv.POINT_VIEWS:
+            p = h["perspectives"][v]
+            assert p["low"] <= p["median"] <= p["high"]
+            assert p["validation"]["tests"] >= 100
+
+
+def test_perspectives_detect_real_momentum():
+    """Validation must also be able to SEE skill: a series with persistent drift regimes should reward trend/momentum."""
+    rng = np.random.default_rng(4)
+    drift = np.repeat([0.003, -0.003] * 4, 200)[:1600]          # long persistent regimes
+    cs = synth(n=1600, seed=4)
+    c = 1000 * np.exp(np.cumsum(drift + rng.normal(0, 0.006, 1600)))
+    for k, x in enumerate(cs):
+        x.update({"c": float(c[k]), "o": float(c[k]), "h": float(c[k] * 1.005), "l": float(c[k] * 0.995)})
+    out = pv.predict(cs, "MOM.NS")
+    h20 = next(h for h in out["horizons"] if h["horizon_sessions"] == 20)
+    assert set(h20["consensus"]["skilled_perspectives"]) & {"trend", "momentum"}
+
+
+def test_unavailable_perspectives_are_explicit():
+    out = pv.predict(synth(seed=22), "X.NS")
+    assert out["fundamental"]["status"] == "unavailable" and out["news_sentiment"]["status"] == "unavailable"
+    assert out["market_beta"]["status"] == "unavailable"     # no index supplied
+    out2 = pv.predict(synth(seed=23), "X.NS", synth(seed=24), quant.technicals(synth(seed=23)))
+    assert out2["market_beta"]["status"] == "conditional" and len(out2["market_beta"]["scenarios_20_sessions"]) == 5
+    assert out2["technical"]["status"] == "range"

@@ -36,3 +36,28 @@ Code: `backend/app/research/forecast.py` (engine `forecast-engine-1.0.0`) and `r
   - Any critical adversarial objection → `Caution`.
 - **Levels:** invalidation = min(price − 2×ATR, first support − 0.5×ATR); conservative target = first resistance (or +2×ATR); extended target = validated 20-session q90.
 - Buy/Hold/Sell wording is **not used** until a SEBI RA/IA legal review approves it.
+
+## Multi-perspective price prediction (`perspectives-1.0.0`, `backend/app/research/perspectives.py`)
+Endpoint `GET /v1/research/predict/{symbol}`; mobile screen **Prediction Center** (stock page → "Price predictions from different perspectives").
+
+| Perspective | What it predicts | In consensus? |
+|---|---|---|
+| Statistical | Random walk, EWMA-volatility 10–90% band. This is the benchmark. | Benchmark only |
+| Trend | Slope of a 60-session log-price regression, continued from today | Only if it passes the skill gate |
+| Mean reversion | AR(1) pull toward the 50-session average | Only if it passes the skill gate |
+| Momentum | 60-session return persistence; slope fitted on past outcomes | Only if it passes the skill gate |
+| Market / beta | Stock move implied by NIFTY ±5/10% scenarios | No (conditional what-if) |
+| Technical | ATR channel + support/resistance zones | No (range view) |
+| Fundamental | Analyst target if a licensed source supplies it | No; currently unavailable |
+| News & sentiment | Not converted to a price | No; currently unavailable |
+
+**Skill gate.** A perspective earns consensus weight only if, in walk-forward tests (purge = h, about 300 tests), all three hold:
+1. Its average error is more than 1% below "no change".
+2. A one-sided Diebold-Mariano test passes (p < 0.05, Newey-West variance with lag h−1).
+3. There are at least 30 independent periods.
+
+The consensus is the inverse-error-weighted median of the perspectives that pass. If none pass, it's "no change", and the app says so.
+
+Each perspective's range = its median + the 10th/90th percentile of its own past errors.
+
+**Results (28 Nov 2026):** across Reliance, TCS, HDFC Bank, Infosys and BEL, no perspective passed the gate at any horizon. Consensus = no change, with the statistical range. Tests also show the engine *does* detect skill when a persistent pattern exists (synthetic regime test), and finds none on random walks.

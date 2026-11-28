@@ -27,6 +27,7 @@ export default function Insights() {
   const activity = useActivity(s => s.items.slice(0, 6));
   const unread = useAlerts(s => s.history.filter(h => !h.read).length);
   const tools = [
+    { title: 'Prediction center', body: 'Multi-perspective price predictions with tested track records (Reliance)', to: '/predict/RELIANCE.NS' },
     { title: 'Agent research center', body: 'Server-side multi-agent research with audit and validated forecasts (Reliance)', to: '/research/RELIANCE.NS' },
     { title: 'Opportunity scanner', body: 'Rank ~95 large and mid caps by technical setup', to: '/scanner' },
     { title: 'Strategy backtest', body: 'Test strategies with costs and slippage', to: '/backtest' },

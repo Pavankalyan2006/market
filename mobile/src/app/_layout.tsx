@@ -66,6 +66,7 @@ export default function Root() {
               <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
               <Stack.Screen name="stock/[symbol]" options={{ title: '' }} />
               <Stack.Screen name="research/[symbol]" options={{ title: 'Agent research' }} />
+              <Stack.Screen name="predict/[symbol]" options={{ title: 'Predictions' }} />
               <Stack.Screen name="compare" options={{ title: 'Compare stocks' }} />
               <Stack.Screen name="backtest" options={{ title: 'Strategy backtest' }} />
               <Stack.Screen name="alerts" options={{ title: 'Alerts & notifications' }} />

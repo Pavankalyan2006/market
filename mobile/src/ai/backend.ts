@@ -54,6 +54,7 @@ export const backend = {
   usage: () => call<Usage>('/v1/ai/usage', {}, 8_000),
   chat: (messages: { role: 'user' | 'assistant'; text: string }[], portfolio?: { symbol: string; qty: number; avg_cost: number }[]) =>
     call<ChatReply>('/v1/ai/chat', { method: 'POST', body: JSON.stringify({ messages, portfolio: portfolio ?? null, share_portfolio: !!portfolio?.length }) }),
+  predictPerspectives: (symbol: string) => call<PerspectivePrediction>(`/v1/research/predict/${encodeURIComponent(symbol)}`, {}, 90_000),
   runResearch: (symbol: string) => call<ResearchRun>('/v1/research/run', { method: 'POST', body: JSON.stringify({ symbol }) }, 600_000),
   researchRuns: (symbol?: string) => call<{ run_id: string; symbol: string; generated_at: string; label: string; duration_seconds: number }[]>(`/v1/research/runs${symbol ? `?symbol=${encodeURIComponent(symbol)}` : ''}`, {}, 15_000),
   getRun: (id: string) => call<ResearchRun>(`/v1/research/runs/${encodeURIComponent(id)}`, {}, 15_000),
@@ -80,4 +81,21 @@ export interface ResearchRun {
   forecast: { engine_version: string; data_as_of: string; horizons: HorizonForecast[] } | null;
   evidence: Record<string, { id: string; category: string; label: string; value: unknown; source: string; as_of?: string | null; url?: string | null; data_class: string; note?: string | null }>;
   data_errors: string[]; versions: Record<string, string | null>; disclaimer: string;
+}
+
+export interface PerspectiveView {
+  label: string; status: string; median: number; low: number; high: number; expected_return_pct: number; direction: 'up' | 'down' | 'flat';
+  validation: { tests: number; mae_pct: number; random_walk_mae_pct: number; skill_vs_random_walk_pct: number; direction_hit_rate: number | null; dm_p_value: number | null; independent_periods: number };
+  beats_baseline: boolean; parameters: { fitted: number | null };
+}
+export interface PerspectivePrediction {
+  symbol: string; name: string; engine_version: string; current_price: number; data_as_of: string; price_time: string; source: string; generated_at: string; method: string;
+  horizons: { horizon_sessions: number; perspectives: Record<string, PerspectiveView>;
+    consensus: { median: number; low: number; high: number; expected_return_pct: number; basis: string; skilled_perspectives: string[] };
+    agreement: { up: string[]; down: string[]; flat: string[]; disagreement: boolean } }[];
+  market_beta: { label: string; status: string; reason?: string; beta_1y?: number; idiosyncratic_vol_daily_pct?: number; note?: string;
+    scenarios_20_sessions?: { nifty_move_pct: number; stock_expected_pct: number; stock_range_pct: [number, number] }[] };
+  technical: { label: string; status: string; reason?: string; atr14?: number; atr_channel_20_sessions?: [number, number]; supports?: { level: number; touches: number }[]; resistances?: { level: number; touches: number }[]; trend?: Record<string, string>; note?: string };
+  fundamental: { label: string; status: string; reason?: string; analyst_target_mean?: number; analyst_count?: number; implied_return_pct?: number; note?: string };
+  news_sentiment: { label: string; status: string; reason?: string };
 }

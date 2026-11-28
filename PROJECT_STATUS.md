@@ -9,8 +9,9 @@
 | B: Gemini migration and secure config | ✅ Code done; ⏸ live AI untested | Backend `/v1/health`, auth, usage and models endpoints run; phone linked over `adb reverse` and shows server status; 10/10 backend tests; `tsc` clean; zero Anthropic refs in the mobile runtime | **Your `GEMINI_API_KEY`** in `backend/.env` |
 | C: skills/MCP/plugin inventory | ✅ Done | `docs/SKILLS_AND_MCP_INVENTORY.md`; gemini-api-dev skill reviewed and installed (pinned commit) | — |
 | D: external integration registry | ⏳ Next | — | Data-vendor choice and budget |
-| E: Groww read-only portfolio | ⛔ Not started | `docs/GROWW_INTEGRATION.md` (plan only) | Groww Trade API subscription + token |
+| E: Groww read-only portfolio | ✖ Dropped at your request (28 Nov) | Plan kept in `docs/GROWW_INTEGRATION.md` for reference; no code | — |
 | Phase 3: Gemini multi-agent intelligence | 🟡 Partly done (see docs/PHASE3_IMPLEMENTATION_PLAN.md) | Gemini live; LangGraph pipeline with 11 agents verified on Reliance (audit passed, 60 citations); forecast engine with walk-forward validation; Agent Center on the phone; 22 tests | Licensed fundamentals and news source; Docker/Postgres for RAG |
+| Multi-perspective prediction | ✅ Built | 8 perspectives, walk-forward + Diebold-Mariano gate, consensus; Prediction Center screen; 26 backend tests | Licensed fundamentals/news to add those perspectives |
 | F–Q (remaining) | ⏳ Not started | — | Docker for Postgres/Redis; AWS approval |
 
 Nothing in F–Q is claimed as built. The on-device features below predate this upgrade and still work.

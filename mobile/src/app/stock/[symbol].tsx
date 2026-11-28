@@ -280,6 +280,10 @@ function AITab({ d, isIndex }: { d: Intel; isIndex: boolean }) {
     catch (e: any) { setDeep({ loading: false, err: e?.message ?? String(e) }); }
   };
   return <>
+    <Card onPress={() => router.push({ pathname: '/predict/[symbol]', params: { symbol: d.symbol } })} style={{ borderColor: t.accent }}>
+      <T bold color={t.accent}>Price predictions from different perspectives →</T>
+      <T mute size={12.5}>Statistical, trend, mean-reversion, momentum, market-beta and technical views, each with its tested track record.</T>
+    </Card>
     {!isIndex ? <Card onPress={() => router.push({ pathname: '/research/[symbol]', params: { symbol: d.symbol } })} style={{ borderColor: t.accent }}>
       <T bold color={t.accent}>Multi-agent research (server) →</T>
       <T mute size={12.5}>9 independent Gemini agents, adversarial review, citation audit and walk-forward validated forecasts.</T>
