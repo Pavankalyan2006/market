@@ -70,4 +70,9 @@ After reinstalling the app, the device token had to be entered again. My first a
 
 - Fix: re-typed the token without quotes.
 - I found it with a temporary length-only log line on the server. That line has been removed.
-- The Settings screen says "linked" whenever any token is saved, even a wrong one. It should check the token against the server instead. This is a known gap.
+- **Fixed:** Settings now checks the token against the server with an authenticated request before it shows "linked". It reports one of five states: accepted, rejected, missing, server unreachable, or server not configured.
+- **Fixed:** surrounding quotes and whitespace are stripped from pasted tokens.
+- **Checked on the phone:**
+  - a wrong token shows a red "rejected by the server" message
+  - the right token wrapped in quotes is cleaned up and accepted
+  - after reinstalling, the stored token is checked and accepted

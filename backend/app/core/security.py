@@ -9,6 +9,7 @@ from .config import get_settings
 
 _SECRET_PATTERNS = [
     re.compile(r"AIza[0-9A-Za-z_\-]{20,}"),                     # Google API keys
+    re.compile(r"\bAQ\.[0-9A-Za-z_\-]{20,}"),                  # Google AI Studio keys (newer "AQ." format)
     re.compile(r"(?i)bearer\s+[A-Za-z0-9._~+/=\-]+"),          # bearer tokens
     re.compile(r"(?i)authorization\s*[=:]\s*[^\r\n]*"),        # whole Authorization header value
     re.compile(r"(?i)(api[_-]?key|token|secret|password)\s*[=:]\s*[^\s,;]+"),

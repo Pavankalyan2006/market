@@ -196,3 +196,10 @@ def test_falls_back_when_primary_overloaded(monkeypatch):
     r = asyncio.run(p.generate_with_tools([ChatMessage("user", "hi")], [], allowed_permissions=set()))
     assert seen == ["gemini-4-hydrogen", "gemini-4-hydrogen", "gemini-3.5-flash-lite"]
     assert r.model == "gemini-3.5-flash-lite" and r.text == "ok from fallback"
+
+
+def test_redacts_new_format_google_key():
+    from app.core.security import redact
+    fake = "AQ." + "Xy7_-" * 6
+    out = redact(f"calling gemini with {fake} now")
+    assert fake not in out and "calling gemini" in out

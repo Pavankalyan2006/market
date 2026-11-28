@@ -9,7 +9,9 @@ const TOKEN_KEY = 'marketmind_device_token';
 const URL_KEY = 'marketmind_backend_url';
 export const DEFAULT_URL = 'http://localhost:8000';
 
-export const saveDeviceToken = (t: string) => SecureStore.setItemAsync(TOKEN_KEY, t.trim());
+// Pasted tokens often carry surrounding whitespace or quotes (e.g. copied from a .env line); the token itself never contains them.
+export const cleanToken = (t: string) => t.trim().replace(/^["'`]+|["'`]+$/g, '').trim();
+export const saveDeviceToken = (t: string) => SecureStore.setItemAsync(TOKEN_KEY, cleanToken(t));
 export const deleteDeviceToken = () => SecureStore.deleteItemAsync(TOKEN_KEY);
 export const hasDeviceToken = async () => !!(await SecureStore.getItemAsync(TOKEN_KEY));
 export const getBackendUrl = async () => (await SecureStore.getItemAsync(URL_KEY)) || DEFAULT_URL;
@@ -38,6 +40,23 @@ async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 120_000
     throw new BackendError(code, code === 'unauthorized' ? 'The device token is missing or wrong. Paste the token from backend/.env in Settings.' : msg, r.status);
   }
   return body as T;
+}
+
+export type TokenStatus = 'ok' | 'missing' | 'invalid' | 'unreachable' | 'server_unconfigured';
+
+/** Checks the saved device token against the server with an authenticated request, instead of only checking that one is stored. */
+export async function verifyDeviceToken(): Promise<TokenStatus> {
+  if (!(await hasDeviceToken())) return 'missing';
+  try {
+    await call('/v1/ai/usage', {}, 8_000);
+    return 'ok';
+  } catch (e) {
+    if (e instanceof BackendError) {
+      if (e.code === 'unauthorized') return 'invalid';
+      if (e.status === 503) return 'server_unconfigured';
+    }
+    return 'unreachable';
+  }
 }
 
 export interface Health { status: string; version: string; ai_provider: string; gemini_configured: boolean; device_auth_configured: boolean }
